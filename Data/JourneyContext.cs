@@ -124,6 +124,10 @@ namespace Journey.Data
 
                 entity.HasIndex(record => new { record.UserId, record.StartedAtUtc });
 
+                entity.HasIndex(record => record.UserId, "IX_JourneyRecords_UserId_Open_Unique")
+                    .IsUnique()
+                    .HasFilter("\"EndedAtUtc\" IS NULL");
+
                 entity.HasOne(record => record.User)
                     .WithMany(user => user.JourneyRecords)
                     .HasForeignKey(record => record.UserId)

@@ -10,6 +10,21 @@ public static class LocationRoute
 {
     public static void LocationRoutes(this WebApplication app)
     {
+        var publicRoute = app.MapGroup("/locations")
+            .WithTags("Locations")
+            .RequireAuthorization();
+
+        publicRoute.MapGet("/active", async (JourneyContext context) =>
+        {
+            var activeLocations = await context.Locations
+                .AsNoTracking()
+                .Where(item => item.IsActive)
+                .OrderBy(item => item.Name)
+                .ToListAsync();
+
+            return Results.Ok(activeLocations.Select(MapLocation));
+        });
+
         var route = app.MapGroup("/locations")
             .WithTags("Locations")
             .RequireAuthorization("ManagerOnly");

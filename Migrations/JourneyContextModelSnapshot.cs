@@ -49,6 +49,10 @@ namespace Journey.Migrations
 
                     b.HasIndex("UserId", "StartedAtUtc");
 
+                    b.HasIndex(new[] { "UserId" }, "IX_JourneyRecords_UserId_Open_Unique")
+                        .IsUnique()
+                        .HasFilter("\"EndedAtUtc\" IS NULL");
+
                     b.ToTable("JourneyRecords", null, t =>
                         {
                             t.HasCheckConstraint("CK_JourneyRecords_EndedAtUtc", "\"EndedAtUtc\" IS NULL OR \"EndedAtUtc\" >= \"StartedAtUtc\"");
